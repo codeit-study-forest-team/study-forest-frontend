@@ -42,7 +42,7 @@ npm run dev               # http://localhost:5173
 
 ## 협업 규칙
 
-- 브랜치: `main`(배포) ← `dev`(통합) ← `feat/페이지명`, `fix/버그명`
+- 브랜치: `main`(배포) ← `dev`(통합) ← `feat/페이지명`
 - `main`, `dev`에 직접 push 금지. `dev`로 PR을 올리고 1명 이상 승인 후 머지한다.
 - 1~2일마다 작은 단위로 PR한다. 작업 전에 `git pull origin dev`.
 - 커밋: `feat`, `fix`, `refactor`, `style`, `docs`, `chore` + 한 줄 설명 (예: `feat: 습관 체크 버튼 추가`)
