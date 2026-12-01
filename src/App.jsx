@@ -5,8 +5,6 @@ import FocusPage from './pages/FocusPage'
 import HabitPage from './pages/HabitPage'
 import HomePage from './pages/HomePage'
 import LandingPage from './pages/LandingPage'
-import LoginPage from './pages/LoginPage'
-import SignupPage from './pages/SignupPage'
 import StudyDetailPage from './pages/StudyDetailPage'
 import StudyFormPage from './pages/StudyFormPage'
 import StudyStatsPage from './pages/StudyStatsPage'
@@ -23,8 +21,6 @@ const router = createBrowserRouter([
       { path: ROUTES.HABIT, element: <HabitPage /> },
       { path: ROUTES.FOCUS, element: <FocusPage /> },
       { path: ROUTES.STATS, element: <StudyStatsPage /> },
-      { path: ROUTES.LOGIN, element: <LoginPage /> },
-      { path: ROUTES.SIGNUP, element: <SignupPage /> },
     ],
   },
 ])

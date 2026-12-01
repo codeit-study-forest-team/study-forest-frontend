@@ -8,6 +8,4 @@ export const ROUTES = {
   HABIT: '/studies/:studyId/habits',
   FOCUS: '/studies/:studyId/focus',
   STATS: '/studies/:studyId/stats',
-  LOGIN: '/login',
-  SIGNUP: '/signup',
 }
