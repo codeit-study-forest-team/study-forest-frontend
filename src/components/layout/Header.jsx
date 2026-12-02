@@ -7,7 +7,10 @@ export default function Header() {
       <Link to={ROUTES.LANDING} className="text-2xl font-extrabold text-green-dark">
         공부의 숲
       </Link>
-      <Link to={ROUTES.STUDY_NEW} className="rounded-full bg-green px-6 py-2.5 font-bold text-white">
+      <Link
+        to={ROUTES.STUDY_NEW}
+        className="rounded-full bg-green px-6 py-2.5 font-bold text-white"
+      >
         스터디 만들기
       </Link>
     </header>
