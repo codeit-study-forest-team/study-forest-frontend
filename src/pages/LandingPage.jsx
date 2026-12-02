@@ -79,6 +79,9 @@ const FAQS = [
 const sectionTitle = 'text-[21px] font-bold md:text-2xl lg:text-[30px]'
 const sectionDesc = 'text-[15px] text-text-sub lg:text-[17px]'
 
+// 공통 그림자
+const boxShadow = 'shadow-[0_8px_20px_rgba(64,82,51,0.06)]'
+
 export default function LandingPage() {
   const [server, setServer] = useState('서버 확인 중...')
 
@@ -95,7 +98,9 @@ export default function LandingPage() {
 
       <div className="flex flex-col gap-7 pt-6 md:gap-10 md:pb-4 lg:gap-14 lg:pt-10 lg:pb-9">
         {/* Hero */}
-        <section className="flex flex-col gap-8 rounded-3xl bg-linear-103 from-green-soft from-0% via-[#f3f5ec] via-41% to-yellow-soft to-74% px-5 py-8 md:rounded-[28px] md:bg-linear-115 md:px-10 md:py-12 lg:flex-row lg:items-center lg:gap-14 lg:rounded-4xl lg:bg-linear-142 lg:p-18">
+        <section
+          className={`flex flex-col gap-8 rounded-3xl bg-linear-103 from-green-soft from-0% via-[#f3f5ec] via-41% to-yellow-soft to-74% px-5 py-8 md:rounded-[28px] md:bg-linear-115 md:px-10 md:py-12 lg:flex-row lg:items-center lg:gap-14 lg:rounded-4xl lg:bg-linear-142 lg:p-18 ${boxShadow}`}
+        >
           <div className="flex flex-col items-start gap-5 lg:flex-1 lg:gap-6">
             <span className="rounded-full bg-white/85 px-3.5 py-[7px] text-[13px] font-bold text-green-dark md:text-sm">
               작은 실천이 자라는 곳, 공부의 숲
@@ -140,7 +145,7 @@ export default function LandingPage() {
             {FEATURES.map((feature) => (
               <li
                 key={feature.title}
-                className={`flex flex-col gap-5 rounded-[20px] p-6 md:h-[350px] md:justify-between md:p-7 lg:h-[370px] ${feature.cardClass}`}
+                className={`flex flex-col gap-5 rounded-[20px] p-6 md:h-[350px] md:justify-between md:p-7 lg:h-[370px] ${feature.cardClass} ${boxShadow}`}
               >
                 <div className="flex flex-col items-start gap-2.5">
                   <img src={feature.badge} alt="" className="size-13" />
@@ -154,7 +159,9 @@ export default function LandingPage() {
         </section>
 
         {/* how to */}
-        <section className="flex flex-col gap-6 rounded-[20px] bg-white px-5 py-6 md:p-8 lg:gap-8 lg:p-10">
+        <section
+          className={`flex flex-col gap-6 rounded-[20px] bg-white px-5 py-6 md:p-8 lg:gap-8 lg:p-10 ${boxShadow}`}
+        >
           <div className="flex flex-col gap-1.5">
             <h2 className={sectionTitle}>이렇게 시작해요</h2>
             <p className={sectionDesc}>4단계면 나만의 숲이 자라기 시작해요</p>
@@ -181,7 +188,9 @@ export default function LandingPage() {
         </section>
 
         {/* showcase */}
-        <section className="flex flex-col gap-6 overflow-hidden rounded-[20px] bg-white px-4 py-6 md:px-6 md:py-8 lg:p-10">
+        <section
+          className={`flex flex-col gap-6 overflow-hidden rounded-[20px] bg-white px-4 py-6 md:px-6 md:py-8 lg:p-10 ${boxShadow}`}
+        >
           <div className="flex items-end justify-between">
             <div className="flex flex-col gap-1.5">
               <h2 className={sectionTitle}>지금 함께 자라는 스터디</h2>
@@ -203,7 +212,10 @@ export default function LandingPage() {
           <h2 className={sectionTitle}>자주 묻는 질문</h2>
           <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-4">
             {FAQS.map((faq) => (
-              <li key={faq.q} className="flex flex-col gap-2 rounded-2xl bg-white px-6 py-[22px]">
+              <li
+                key={faq.q}
+                className={`flex flex-col gap-2 rounded-2xl bg-white px-6 py-[22px] ${boxShadow}`}
+              >
                 <div className="flex gap-2.5">
                   <span className="text-[17px] font-black text-green-dark">Q</span>
                   <p className="text-base leading-normal font-bold">{faq.q}</p>
@@ -218,7 +230,9 @@ export default function LandingPage() {
         </section>
 
         {/* banner */}
-        <section className="flex flex-col gap-5 rounded-3xl bg-green px-5 py-7 md:flex-row md:items-center md:justify-between md:gap-6 md:px-8 md:py-9 lg:px-14 lg:py-12">
+        <section
+          className={`flex flex-col gap-5 rounded-3xl bg-green px-5 py-7 md:flex-row md:items-center md:justify-between md:gap-6 md:px-8 md:py-9 lg:px-14 lg:py-12 ${boxShadow}`}
+        >
           <div className="flex flex-col gap-2 text-white">
             <h2 className="text-[21px] font-bold md:text-2xl lg:text-[32px]">
               지금 나만의 숲을 가꿔보세요
