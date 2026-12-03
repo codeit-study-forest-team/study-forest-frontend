@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ROUTES } from '../constants/routes'
 import { getHealth } from '../api/health'
+import Weather from '../components/common/Weather'
 import btnCtaLg from '../assets/images/btn_cta_lg.png'
 import btnCtaMd from '../assets/images/btn_cta_md.png'
 import features01 from '../assets/images/landing_features_01.png'
@@ -132,7 +133,9 @@ export default function LandingPage() {
               로그인 없이 비밀번호만으로 바로 시작할 수 있어요.
             </span>
           </div>
-          <div className="w-full shrink-0 lg:w-110">{/* 날씨 */}</div>
+          <div className="w-full shrink-0 lg:w-110">
+            <Weather />
+          </div>
         </section>
 
         {/* features */}
