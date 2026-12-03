@@ -13,7 +13,7 @@ import badge01 from '../assets/images/landing_badge_01.png'
 import badge02 from '../assets/images/landing_badge_02.png'
 import badge03 from '../assets/images/landing_badge_03.png'
 import badge04 from '../assets/images/landing_badge_04.png'
-import arrow from '../assets/images/landing_arrow.png'
+import arrow from '../assets/images/landing_arrow.svg'
 
 const FEATURES = [
   {
