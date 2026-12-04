@@ -4,7 +4,6 @@ import icPin from '../../assets/images/ic_pin.svg'
 import icCloud from '../../assets/images/weather_cloud.svg'
 import icCold from '../../assets/images/weather_cold.svg'
 import icError from '../../assets/images/weather_error.svg'
-import icFog from '../../assets/images/weather_fog.svg'
 import icHot from '../../assets/images/weather_hot.svg'
 import icNight from '../../assets/images/weather_night.svg'
 import icRain from '../../assets/images/weather_rain.svg'
@@ -20,7 +19,6 @@ const ICONS = {
   rain: icRain,
   snow: icSnow,
   thunder: icThunder,
-  fog: icFog,
   heat: icHot,
   cold: icCold,
 }
@@ -35,7 +33,6 @@ const THEMES = {
   snow: 'bg-pink-soft text-[#bc3c6a]',
   heat: 'bg-pink-soft text-[#bc3c6a]',
   thunder: 'bg-gray-chip text-text',
-  fog: 'bg-gray-chip text-text',
 }
 
 // 위젯 공통 css
