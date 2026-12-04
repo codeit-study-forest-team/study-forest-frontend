@@ -43,9 +43,9 @@ export default function FocusPage() {
     setToast({ type: 'warning', message: '🚨 집중이 중단되었습니다.' })
   }
 
-  const handleComplete = async (minutes) => {
+  const handleComplete = async (plannedSeconds) => {
     try {
-      const { earnedPoints, totalPoints } = await postFocus(studyId, { minutes })
+      const { earnedPoints, totalPoints } = await postFocus(studyId, { plannedSeconds })
       setStudy((prev) => ({ ...prev, points: totalPoints }))
       setToast({ type: 'point', message: `🎉 ${earnedPoints}포인트를 획득했습니다!` })
     } catch (err) {
