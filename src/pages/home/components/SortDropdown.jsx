@@ -39,7 +39,7 @@ export default function SortDropdown({ value, onChange }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex h-[42px] w-[180px] items-center justify-between rounded-[15px] border border-line bg-white px-5 text-text-sub"
+        className="flex h-10.5 w-45 items-center justify-between rounded-[15px] border border-line bg-white px-5 text-text-sub"
       >
         {selected.label}
         <svg viewBox="0 0 10 6" aria-hidden="true" className="w-2.5 fill-text-sub">
@@ -50,7 +50,7 @@ export default function SortDropdown({ value, onChange }) {
       {open && (
         <ul
           role="listbox"
-          className="absolute right-0 z-10 mt-2 w-[180px] overflow-hidden rounded-[15px] border border-line bg-white"
+          className="absolute right-0 z-10 mt-2 w-45 overflow-hidden rounded-[15px] border border-line bg-white"
         >
           {SORT_OPTIONS.map((option) => (
             <li
@@ -62,7 +62,7 @@ export default function SortDropdown({ value, onChange }) {
               <button
                 type="button"
                 onClick={() => handleSelect(option.value)}
-                className="h-[42px] w-full text-text hover:bg-gray-chip"
+                className="h-10.5 w-full text-text hover:bg-gray-chip"
               >
                 {option.label}
               </button>

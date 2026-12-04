@@ -38,7 +38,7 @@ export default function StudyListSection() {
         <form
           role="search"
           onSubmit={handleSearch}
-          className="flex h-[46px] w-full items-center gap-2 rounded-[15px] border border-line px-4 md:h-[42px] md:w-[335px]"
+          className="flex h-11.5 w-full items-center gap-2 rounded-[15px] border border-line px-4 md:h-10.5 md:w-83.75"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0 stroke-text-sub">
             <circle cx="11" cy="11" r="7" fill="none" strokeWidth="1.5" />
@@ -84,7 +84,7 @@ export default function StudyListSection() {
           type="button"
           disabled={loading}
           onClick={() => setOffset(offset + LIMIT)}
-          className="mx-auto mt-6 flex h-[52px] w-[280px] max-w-full items-center justify-center rounded-[15px] border border-line font-medium text-green-dark disabled:opacity-50 md:mt-10 lg:mt-[60px]"
+          className="mx-auto mt-6 flex h-13 w-70 max-w-full items-center justify-center rounded-[15px] border border-line font-medium text-green-dark disabled:opacity-50 md:mt-10 lg:mt-15"
         >
           {loading ? '불러오는 중...' : '더보기'}
         </button>

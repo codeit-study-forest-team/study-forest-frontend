@@ -16,9 +16,9 @@ export default function RecentStudiesSection() {
           아직 조회한 스터디가 없어요
         </p>
       ) : (
-        <ul className="mt-4 flex gap-4 overflow-x-auto md:mt-5 md:gap-6 lg:mt-8 lg:grid lg:grid-cols-3 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+        <ul className="mt-4 flex gap-4 overflow-x-auto md:mt-5 md:gap-6 lg:mt-8 lg:grid lg:grid-cols-3 [&::-webkit-scrollbar]:hidden scrollbar-none">
           {studies.map((study) => (
-            <li key={study.id} className="w-[240px] shrink-0 md:w-[358px] lg:w-auto">
+            <li key={study.id} className="w-60 shrink-0 md:w-89.5 lg:w-auto">
               <StudyCard study={study} />
             </li>
           ))}

@@ -18,7 +18,7 @@ export default function StudyCard({ study }) {
     <Link
       to={generatePath(ROUTES.STUDY_DETAIL, { studyId: id })}
       className={cn(
-        'relative block h-full min-h-[180px] overflow-hidden rounded-[20px] p-4 transition hover:-translate-y-0.5 hover:shadow-md md:min-h-[243px] md:p-[30px]',
+        'relative block h-full min-h-45 overflow-hidden rounded-[20px] p-4 transition hover:-translate-y-0.5 hover:shadow-md md:min-h-60.75 md:p-7.5',
         isImage ? 'bg-neutral-700 text-white' : ['border border-black/10', background.cardClass],
       )}
     >
@@ -35,7 +35,7 @@ export default function StudyCard({ study }) {
         </>
       )}
 
-      <div className="relative flex h-full min-h-[148px] flex-col md:min-h-[183px]">
+      <div className="relative flex h-full min-h-37 flex-col md:min-h-45.75">
         {/* 모바일은 포인트가 이름 위, 태블릿 이상은 이름 오른쪽 */}
         <div className="flex flex-col-reverse items-start gap-2 md:flex-row md:items-center md:justify-between">
           <h3 className="line-clamp-1 text-base font-bold md:text-lg">

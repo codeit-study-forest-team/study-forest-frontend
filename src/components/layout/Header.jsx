@@ -6,13 +6,13 @@ import logo from '../../assets/images/logo.png'
 // - 피그마 PC 기준 헤더 내용 폭 1480px, 본문 폭 1200px
 export default function Header() {
   return (
-    <header className="mx-auto flex max-w-[1528px] items-center justify-between px-4 pt-6 pb-10 md:px-6 md:pt-5">
+    <header className="mx-auto flex max-w-382 items-center justify-between px-4 pt-6 pb-10 md:px-6 md:pt-5">
       <Link to={ROUTES.LANDING}>
-        <img src={logo} alt="공부의 숲" className="h-[35px] w-auto md:h-[60px]" />
+        <img src={logo} alt="공부의 숲" className="h-8.75 w-auto md:h-15" />
       </Link>
       <Link
         to={ROUTES.STUDY_NEW}
-        className="flex h-[35px] w-[106px] items-center justify-center rounded-[10px] bg-green text-xs font-bold text-white md:h-[58px] md:w-[160px] md:rounded-[15px] md:text-base lg:w-[252px]"
+        className="flex h-8.75 w-26.5 items-center justify-center rounded-[10px] bg-green text-xs font-bold text-white md:h-14.5 md:w-40 md:rounded-[15px] md:text-base lg:w-63"
       >
         스터디 만들기
       </Link>
