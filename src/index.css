@@ -17,6 +17,11 @@
   --color-blue-dark: #3f8597;
   --color-gray-chip: #eeeeee;
   --color-line: #dddddd;
+  --color-study-error: #c41013;
+  --radius-2.5xl: 20px;
+  --container-study-form: 696px;
+  --container-study-header: 1528px;
+  --tracking-korean-ui: -0.02em;
   --color-text: #414141;
   --color-text-sub: #818181;
 }
