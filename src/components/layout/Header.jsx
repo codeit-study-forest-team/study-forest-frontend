@@ -1,15 +1,18 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
+import logo from '../../assets/images/logo.png'
 
+// 모든 페이지 공통 헤더 (Layout에서 사용). 수정하면 모든 페이지에 적용되니 디스코드에 먼저 알린다.
+// - 피그마 PC 기준 헤더 내용 폭 1480px, 본문 폭 1200px
 export default function Header() {
   return (
-    <header className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-6 md:px-6">
-      <Link to={ROUTES.LANDING} className="text-2xl font-extrabold text-green-dark">
-        공부의 숲
+    <header className="mx-auto flex max-w-382 items-center justify-between px-4 pt-6 pb-10 md:px-6 md:pt-5">
+      <Link to={ROUTES.LANDING}>
+        <img src={logo} alt="공부의 숲" className="h-8.75 w-auto md:h-15" />
       </Link>
       <Link
         to={ROUTES.STUDY_NEW}
-        className="rounded-full bg-green px-6 py-2.5 font-bold text-white"
+        className="flex h-8.75 w-26.5 items-center justify-center rounded-[10px] bg-green text-xs font-bold text-white md:h-14.5 md:w-40 md:rounded-[15px] md:text-base lg:w-63"
       >
         스터디 만들기
       </Link>
