@@ -24,12 +24,7 @@ export default function Header() {
       </Link>
       <nav
         className={inStudyForm ? "hidden lg:flex" : "flex items-center gap-3"}
-      >
-        {!inStudyForm && (
-          <Link to={ROUTES.LOGIN} className="text-text-sub">
-            로그인
-          </Link>
-        )}
+       >
         <Link
           to={ROUTES.STUDY_NEW}
           className="block w-36 shrink-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-dark sm:w-48 lg:w-63"
