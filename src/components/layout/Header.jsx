@@ -3,6 +3,8 @@ import logo from "../../assets/images/study-forest-logo.svg";
 import studyCreateCta from "../../assets/images/study-create-cta.svg";
 import { ROUTES } from "../../constants/routes";
 
+// 모든 페이지 공통 헤더 (Layout에서 사용). 수정하면 모든 페이지에 적용되니 디스코드에 먼저 알린다.
+// - 피그마 PC 기준 헤더 내용 폭 1480px, 본문 폭 1200px
 export default function Header() {
   const creatingStudy = useMatch(ROUTES.STUDY_NEW);
   const editingStudy = useMatch(ROUTES.STUDY_EDIT);
