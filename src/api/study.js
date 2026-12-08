@@ -1,16 +1,24 @@
-// import axiosInstance from './axiosInstance'
+import axiosInstance from "./axiosInstance";
 
-/*
- * 스터디 정보 (GET /studies/:studyId)
- * 스터디 상세 담당이 만들 API라서, 응답 형태는 그쪽과 맞춰야 한다.
- * 화면 제목은 `${nickname}의 ${name}` 형태로 보여준다.
- */
-const MOCK_STUDY = {
-  id: 1,
-  nickname: '연우',
-  name: '개발공장',
-  points: 310,
+export async function createStudy(study) {
+  const { data } = await axiosInstance.post("/studies", study);
+  return data;
 }
 
-// 백엔드 API가 준비되면 교체
-export const getStudy = (studyId) => Promise.resolve({ ...MOCK_STUDY, id: Number(studyId) })
+export async function getStudy(studyId, signal) {
+  const { data } = await axiosInstance.get(`/studies/${studyId}`, { signal });
+  return data;
+}
+
+export async function updateStudy(studyId, changes) {
+  const { data } = await axiosInstance.patch(`/studies/${studyId}`, changes);
+  return data;
+}
+
+export async function verifyStudyPassword(studyId, password) {
+  const { data } = await axiosInstance.post(
+    `/studies/${studyId}/verify-password`,
+    { password },
+  );
+  return data;
+}

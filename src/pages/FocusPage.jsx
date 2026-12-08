@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { generatePath, Link, useParams } from 'react-router-dom'
 import { ROUTES } from '../constants/routes'
-import { getStudy } from '../api/study'
-import { postFocus } from '../api/focus'
+// getStudy는 임시 목업. 상세 API가 생기면 '../api/study'에서 가져온다
+import { getStudy, postFocus } from '../api/focus'
 import FocusTimer from '../components/focus/FocusTimer'
 import Toast from '../components/common/Toast'
 import icArrowRight from '../assets/images/ic_arrow_right.svg'
