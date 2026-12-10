@@ -1,6 +1,24 @@
 // Playwright Page를 받는 브라우저 회귀 검사입니다. 실제 DB 데이터는 변경하지 않습니다.
 // GET/변경 요청은 검증용 studyId에 대해서만 가로채고, finally에서 원래 페이지로 돌아갑니다.
+async function mockStudyDetails(page) {
+  const pattern = 'http://localhost:3000/studies/42424*/stats'
+  const handler = (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        study: {
+          id: Number(route.request().url().split('/')[4]),
+          name: '검증용 스터디',
+        },
+      }),
+    })
+  await page.route(pattern, handler)
+  return () => page.unroute(pattern, handler)
+}
+
 export async function runHabitsBrowserChecks(page) {
+  const stopStudyMock = await mockStudyDetails(page)
   const original = page.url()
   const origin = original.match(/^https?:\/\/[^/]+/)[0]
   const studyId = 424242
@@ -255,12 +273,14 @@ export async function runHabitsBrowserChecks(page) {
   } finally {
     getGate?.release()
     checkGate?.release()
+    await stopStudyMock()
     await page.unroute(pattern, handler)
     await page.goto(original)
   }
 }
 
 export async function runHabitsRaceChecks(page) {
+  const stopStudyMock = await mockStudyDetails(page)
   const original = page.url()
   const origin = original.match(/^https?:\/\/[^/]+/)[0]
   const oldId = 424243
@@ -388,12 +408,14 @@ export async function runHabitsRaceChecks(page) {
   } finally {
     oldQuery.release()
     oldMutation.release()
+    await stopStudyMock()
     await page.unroute(pattern, handler)
     await page.goto(original)
   }
 }
 
 export async function runHabitsRefreshFailureChecks(page) {
+  const stopStudyMock = await mockStudyDetails(page)
   const original = page.url()
   const origin = original.match(/^https?:\/\/[^/]+/)[0]
   const studyId = 424245
@@ -449,6 +471,7 @@ export async function runHabitsRefreshFailureChecks(page) {
       throw new Error('변경 성공 후 GET 실패 처리 검증 실패')
     return { committedDespiteRefreshError, retryPreservesSavedItem }
   } finally {
+    await stopStudyMock()
     await page.unroute(pattern, handler)
     await page.goto(original)
   }
