@@ -1,82 +1,39 @@
 import { useEffect, useId, useState } from 'react'
 import { generatePath, Link, useParams } from 'react-router-dom'
+import { getStudyStats } from '../api/stats'
 import { ROUTES } from '../constants/routes'
 import { cn } from '../utils/cn'
 
 const days = ['월', '화', '수', '목', '금', '토', '일']
-const focusSessionsByDay = {
-  월: [25],
-  화: [25, 25],
-  목: [25, 25, 25],
-  금: [40],
+const signedNumber = new Intl.NumberFormat('ko-KR', { signDisplay: 'always' })
+
+function buildSummary(
+  { totalPoints, earnedPoints, focusSeconds, focusCount, habits, streak },
+  isCurrentWeek,
+) {
+  const minutes = Math.floor(focusSeconds / 60)
+  return [
+    [
+      '누적 포인트',
+      `${totalPoints}P`,
+      `주간 ${signedNumber.format(earnedPoints)}P`,
+      'bg-green-soft text-green-dark',
+    ],
+    [
+      isCurrentWeek ? '이번 주 집중' : '선택한 주 집중',
+      minutes < 60 ? `${minutes}분` : `${Math.floor(minutes / 60)}시간 ${minutes % 60}분`,
+      `${focusCount}회 완료 · 하루 평균 ${Math.round(focusSeconds / 420)}분`,
+      'bg-yellow-soft text-yellow-dark',
+    ],
+    [
+      '습관 달성률',
+      `${habits.rate}%`,
+      `체크 ${habits.completed} / ${habits.scheduled}`,
+      'bg-blue-soft text-blue-dark',
+    ],
+    ['연속 달성', `${streak}일`, '모든 습관을 체크한 날 기준', 'bg-pink-soft text-pink-dark'],
+  ]
 }
-const focusByDay = days.map((day) => {
-  const sessions = focusSessionsByDay[day] ?? []
-  return {
-    day,
-    minutes: sessions.reduce((total, minutes) => total + minutes, 0),
-    count: sessions.length,
-  }
-})
-const focusMinutes = focusByDay.reduce((total, day) => total + day.minutes, 0)
-const focusCount = focusByDay.reduce((total, day) => total + day.count, 0)
-const daysWithoutFocus = focusByDay.filter(({ count }) => count === 0).map(({ day }) => day)
-const peakFocusDay = focusByDay.reduce((peak, day) => (day.minutes > peak.minutes ? day : peak))
-// 일별 예시 기록의 [완료 횟수, 예정 횟수]. 월간 카드도 같은 기록으로 계산한다.
-const habitChecks = [
-  [10, 20],
-  [20, 20],
-  [17, 20],
-  [20, 20],
-  [12, 20],
-  [12, 15],
-  [8, 20],
-]
-const completion = habitChecks.map(([checked, scheduled]) =>
-  Math.round((checked / scheduled) * 100),
-)
-const monthlyChecked = habitChecks.reduce((sum, [checked]) => sum + checked, 0)
-const monthlyScheduled = habitChecks.reduce((sum, [, scheduled]) => sum + scheduled, 0)
-const monthlyHabitRate = Math.round((monthlyChecked / monthlyScheduled) * 100)
-const previousMonthHabitRate = 67
-const monthlyHabitChange = monthlyHabitRate - previousMonthHabitRate
-const weekStartPoints = 294
-const earnedPointsByDay = [3, 6, 0, 9, 0, 0, 3]
-const points = earnedPointsByDay.reduce((cumulative, earned) => {
-  cumulative.push((cumulative.at(-1) ?? weekStartPoints) + earned)
-  return cumulative
-}, [])
-const totalPoints = points.at(-1)
-const weeklyPointsChange = totalPoints - weekStartPoints
-const formattedPointsChange = new Intl.NumberFormat('ko-KR', { signDisplay: 'always' }).format(
-  weeklyPointsChange,
-)
-const habits = [
-  ['미라클모닝 6시 기상', 6, 7],
-  ['아침 챙겨 먹기', 5, 7],
-  ['React 스터디 책 1챕터 읽기', 4, 7],
-  ['물 2L 마시기', 3, 4, '목요일 추가'],
-  ['스트레칭', 0, 2, '수요일 삭제'],
-]
-const highestHabitRate = Math.max(...habits.map(([, completed, total]) => completed / total))
-const summary = [
-  [
-    '누적 포인트',
-    `${totalPoints}P`,
-    `이번 주 ${formattedPointsChange}P`,
-    'bg-green-soft text-green-dark',
-  ],
-  [
-    '이번 주 집중',
-    focusMinutes < 60
-      ? `${focusMinutes}분`
-      : `${Math.floor(focusMinutes / 60)}시간 ${focusMinutes % 60}분`,
-    `${focusCount}회 완료 · 하루 평균 ${Math.round(focusMinutes / days.length)}분`,
-    'bg-yellow-soft text-yellow-dark',
-  ],
-  ['습관 달성률', '67%', '체크 18 / 27', 'bg-blue-soft text-blue-dark'],
-  ['연속 달성', '4일', '모든 습관을 체크한 날 기준', 'bg-pink-soft text-pink-dark'],
-]
 const panel = 'rounded-2xl border border-gray-chip p-4 md:p-6'
 const navigation =
   'inline-flex h-[38px] w-[127px] items-center justify-center gap-2 rounded-[15px] border border-line bg-white text-[13px] font-bold hover:bg-bg'
@@ -204,7 +161,8 @@ function WeekCalendar({ selectedDate, today, onSelect }) {
   )
 }
 
-function FocusChart() {
+function FocusChart({ focusByDay, focusSeconds, focusCount, peakFocusDay }) {
+  const focusMinutes = Math.floor(focusSeconds / 60)
   const [selectedDay, setSelectedDay] = useState(peakFocusDay.day)
 
   return (
@@ -270,16 +228,16 @@ function FocusChart() {
       <p className="mt-5 rounded-xl bg-yellow-soft px-3 py-2 text-sm font-medium text-yellow-dark">
         {peakFocusDay.minutes > 0
           ? `가장 오래 집중한 날 · ${peakFocusDay.day}요일 ${peakFocusDay.minutes}분`
-          : '이번 주 집중 기록이 없습니다.'}
+          : '선택한 주의 집중 기록이 없습니다.'}
       </p>
     </section>
   )
 }
 
-function HabitCompletionChart() {
+function HabitCompletionChart({ completion, isCurrentWeek }) {
   const [today, setToday] = useState(() => seoulWeekdayFormat.format(new Date()))
   const [chosenDay, setChosenDay] = useState(null)
-  const selectedDay = chosenDay ?? today
+  const selectedDay = chosenDay ?? (isCurrentWeek ? today : null)
   const completedDays = days.filter((_, index) => completion[index] === 100)
 
   useEffect(() => {
@@ -292,7 +250,9 @@ function HabitCompletionChart() {
       <div className="flex items-start justify-between gap-2">
         <span>
           <h2 className="font-bold md:text-xl">요일별 습관 달성률</h2>
-          <p className="mt-1 text-sm text-text-sub">오늘({today})은 아직 진행 중이에요</p>
+          <p className="mt-1 text-sm text-text-sub">
+            {isCurrentWeek ? `오늘(${today})은 아직 진행 중이에요` : '선택한 주의 기록이에요'}
+          </p>
         </span>
         <p className="shrink-0 text-xs text-text-sub">단위: %</p>
       </div>
@@ -302,7 +262,7 @@ function HabitCompletionChart() {
             <button
               type="button"
               className="block w-full cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-green-dark"
-              aria-current={day === today ? 'date' : undefined}
+              aria-current={isCurrentWeek && day === today ? 'date' : undefined}
               aria-label={`${day}요일 ${completion[index]}%`}
               aria-pressed={day === selectedDay}
               onClick={() => setChosenDay(day)}
@@ -347,7 +307,8 @@ function HabitCompletionChart() {
   )
 }
 
-function PointsChart({ weekStart }) {
+function PointsChart({ weekStart, points, weekStartPoints, totalPoints }) {
+  const formattedPointsChange = signedNumber.format(totalPoints - weekStartPoints)
   const gradientId = useId()
   const minimum = Math.min(weekStartPoints, ...points)
   const maximum = Math.max(weekStartPoints, ...points)
@@ -464,7 +425,6 @@ function PointsChart({ weekStart }) {
 export default function StudyStatsPage() {
   const { studyId } = useParams()
   const [today] = useState(() => seoulDateFormat.format(new Date()))
-  const currentMonth = Number(today.slice(5, 7))
   const [selectedDate, setSelectedDate] = useState(today)
   const [calendarOpen, setCalendarOpen] = useState(false)
   const weekStart = getWeekStart(new Date(selectedDate))
@@ -477,7 +437,49 @@ export default function StudyStatsPage() {
       .slice(0, 10)
     setSelectedDate(target > today ? today : target)
   }
-  const studyName = '연우의 개발공장'
+  const [request, setRequest] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+  const requestKey = `${studyId}:${selectedDate}:${attempt}`
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getStudyStats(studyId, selectedDate, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setRequest({ key: requestKey, data })
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setRequest({ key: requestKey, error: error.message })
+      })
+    return () => controller.abort()
+  }, [studyId, selectedDate, requestKey])
+
+  const currentRequest = request?.key === requestKey ? request : null
+  const stats = currentRequest?.data
+  const studyName = stats?.study.name
+  const focusByDay =
+    stats?.days.map((entry, index) => ({
+      day: days[index],
+      minutes: Math.round(entry.focusSeconds / 6) / 10,
+      count: entry.focusCount,
+    })) ?? []
+  const peakFocusDay = focusByDay.reduce((peak, day) => (day.minutes > peak.minutes ? day : peak), {
+    minutes: 0,
+  })
+  const daysWithoutFocus = focusByDay
+    .filter(({ count }, index) => count === 0 && stats.days[index].date <= today)
+    .map(({ day }) => day)
+  const habits = stats?.habits ?? []
+  const highestHabitRate = Math.max(0, ...habits.map(({ rate }) => rate))
+  const summary = stats ? buildSummary(stats.summary, isCurrentWeek) : []
+  const monthly = stats?.monthlyHabits
+  const currentMonth = monthly ? Number(monthly.month.slice(5, 7)) : null
+  const monthlyHabitChange = monthly ? monthly.rate - monthly.previousRate : 0
+  const hasRecords =
+    stats &&
+    (stats.summary.focusCount > 0 ||
+      habits.length > 0 ||
+      monthly.scheduled > 0 ||
+      stats.summary.totalPoints > 0)
   const studyDetailPath = generatePath(ROUTES.STUDY_DETAIL, { studyId })
 
   return (
@@ -493,14 +495,16 @@ export default function StudyStatsPage() {
               className="flex items-center gap-2 text-sm text-text-sub md:text-base"
             >
               <Link className="hover:underline" to={studyDetailPath}>
-                {studyName}
+                {studyName ?? '스터디 상세'}
               </Link>
               <span aria-hidden="true">/</span>
               <span aria-current="page" className="font-semibold text-green-dark">
                 스터디 통계
               </span>
             </nav>
-            <h1 className="mt-1 text-2xl font-extrabold md:text-3xl">{studyName} 통계</h1>
+            <h1 className="mt-1 text-2xl font-extrabold md:text-3xl">
+              {studyName ? `${studyName} 통계` : '스터디 통계'}
+            </h1>
           </div>
           <nav aria-label="스터디 메뉴" className="flex flex-wrap items-start gap-2">
             <Link className={navigation} to={generatePath(ROUTES.HABIT, { studyId })}>
@@ -572,7 +576,7 @@ export default function StudyStatsPage() {
           )}
         </div>
 
-        {isCurrentWeek ? (
+        {hasRecords ? (
           <div className="mt-6 flex flex-col gap-5 xl:mt-8 xl:gap-8">
             <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:min-h-[126px] xl:gap-4">
               {summary.map(([label, value, description, color]) => (
@@ -589,29 +593,44 @@ export default function StudyStatsPage() {
               ))}
             </dl>
             <div className="grid gap-4 lg:grid-cols-2 xl:min-h-[407px] xl:gap-6">
-              <FocusChart />
-              <HabitCompletionChart />
+              <FocusChart
+                key={requestKey}
+                focusByDay={focusByDay}
+                focusSeconds={stats.summary.focusSeconds}
+                focusCount={stats.summary.focusCount}
+                peakFocusDay={peakFocusDay}
+              />
+              <HabitCompletionChart
+                key={requestKey}
+                completion={stats.days.map((day) => day.habits.rate)}
+                isCurrentWeek={isCurrentWeek}
+              />
             </div>
             <div className="grid gap-4 lg:grid-cols-[2.2fr_1fr] xl:min-h-[379px] xl:gap-6">
-              <PointsChart weekStart={weekStart} />
+              <PointsChart
+                weekStart={weekStart}
+                points={stats.days.map((day) => day.cumulativePoints)}
+                weekStartPoints={stats.points.startingPoints}
+                totalPoints={stats.points.endingPoints}
+              />
               <section className="rounded-2xl bg-green-soft p-5 text-green-dark md:p-6">
                 <h2 className="text-[17px] font-bold md:text-[19px]">
                   {currentMonth}월 습관 달성률
                 </h2>
-                <p className="mt-2 text-[13px]">{currentMonth}월 한 달 전체 기록</p>
+                <p className="mt-2 text-[13px]">{currentMonth}월 습관 기록</p>
                 <div className="@container mt-4">
                   <div className="flex items-baseline gap-2 whitespace-nowrap">
                     <p className="text-[clamp(2.25rem,25cqw,3.75rem)] leading-none font-extrabold">
-                      {monthlyHabitRate}%
+                      {monthly.rate}%
                     </p>
                     <p className="text-[13px] font-bold text-black">
-                      {monthlyScheduled}회 중 {monthlyChecked}회
+                      {monthly.scheduled}회 중 {monthly.completed}회
                     </p>
                   </div>
                 </div>
                 <progress
                   aria-label={`${currentMonth}월 습관 달성률`}
-                  value={monthlyHabitRate}
+                  value={monthly.rate}
                   max={100}
                   className="mt-4 block h-2.5 w-full appearance-none overflow-hidden rounded-full bg-white [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-green [&::-webkit-progress-bar]:bg-white [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-green"
                 />
@@ -627,48 +646,62 @@ export default function StudyStatsPage() {
             </div>
             <section className={cn(panel, 'xl:min-h-[287px]')}>
               <h2 className="font-bold md:text-xl">습관별 달성률</h2>
-              <p className="mt-1 text-sm text-text-sub">이번 주 기간 안의 날짜만 계산해요</p>
+              <p className="mt-1 text-sm text-text-sub">선택한 주의 날짜만 계산해요</p>
               <ul className="mt-5 space-y-4 xl:space-y-[15px]">
-                {habits.map(([name, completed, total, change]) => (
-                  <li
-                    key={name}
-                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 text-sm md:grid-cols-[minmax(0,1fr)_2.2fr_2.5rem]"
-                  >
-                    <div
-                      className={cn(
-                        'flex flex-wrap items-center gap-x-2 gap-y-1 font-medium',
-                        completed === 0 && 'text-text-sub',
-                      )}
-                    >
-                      <span>{name}</span>
-                      {change && (
-                        <span className="rounded-full border border-line px-2 py-0.5 text-xs font-normal whitespace-nowrap text-text-sub">
-                          {change}
+                {habits.map(
+                  ({ id, name, completed, scheduled: total, rate, activeFrom, inactiveFrom }) => {
+                    const { startDate, endDate } = stats.week
+                    const changes = [
+                      [activeFrom, '추가'],
+                      [inactiveFrom, '삭제'],
+                    ]
+                      .filter(([date]) => date && date >= startDate && date <= endDate)
+                      .map(
+                        ([date, label]) => `${weekdayFormat.format(new Date(date))}요일 ${label}`,
+                      )
+                    const change = changes.join(' · ')
+                    return (
+                      <li
+                        key={id}
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 text-sm md:grid-cols-[minmax(0,1fr)_2.2fr_2.5rem]"
+                      >
+                        <div
+                          className={cn(
+                            'flex flex-wrap items-center gap-x-2 gap-y-1 font-medium',
+                            completed === 0 && 'text-text-sub',
+                          )}
+                        >
+                          <span>{name}</span>
+                          {change && (
+                            <span className="rounded-full border border-line px-2 py-0.5 text-xs font-normal whitespace-nowrap text-text-sub">
+                              {change}
+                            </span>
+                          )}
+                        </div>
+                        <progress
+                          aria-label={name}
+                          value={completed}
+                          max={total}
+                          className={cn(
+                            'col-span-2 row-start-2 h-2.5 w-full appearance-none overflow-hidden rounded-full bg-gray-chip md:col-span-1 md:col-start-2 md:row-start-1',
+                            '[&::-moz-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-gray-chip [&::-webkit-progress-value]:rounded-full',
+                            rate === highestHabitRate
+                              ? '[&::-moz-progress-bar]:bg-green-dark [&::-webkit-progress-value]:bg-green-dark'
+                              : '[&::-moz-progress-bar]:bg-green [&::-webkit-progress-value]:bg-green',
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            'text-right font-semibold tabular-nums',
+                            completed === 0 ? 'text-text-sub' : 'text-green-dark',
+                          )}
+                        >
+                          {completed}/{total}
                         </span>
-                      )}
-                    </div>
-                    <progress
-                      aria-label={name}
-                      value={completed}
-                      max={total}
-                      className={cn(
-                        'col-span-2 row-start-2 h-2.5 w-full appearance-none overflow-hidden rounded-full bg-gray-chip md:col-span-1 md:col-start-2 md:row-start-1',
-                        '[&::-moz-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-gray-chip [&::-webkit-progress-value]:rounded-full',
-                        completed / total === highestHabitRate
-                          ? '[&::-moz-progress-bar]:bg-green-dark [&::-webkit-progress-value]:bg-green-dark'
-                          : '[&::-moz-progress-bar]:bg-green [&::-webkit-progress-value]:bg-green',
-                      )}
-                    />
-                    <span
-                      className={cn(
-                        'text-right font-semibold tabular-nums',
-                        completed === 0 ? 'text-text-sub' : 'text-green-dark',
-                      )}
-                    >
-                      {completed}/{total}
-                    </span>
-                  </li>
-                ))}
+                      </li>
+                    )
+                  },
+                )}
               </ul>
             </section>
             <aside className="flex flex-col justify-between gap-3.5 rounded-2xl bg-yellow-soft px-4 py-5 max-sm:min-h-[218px] sm:flex-row sm:items-center sm:gap-3 sm:p-4 md:px-5 xl:min-h-[88px] xl:px-6">
@@ -690,7 +723,7 @@ export default function StudyStatsPage() {
                 <div>
                   <p className="text-base font-bold sm:text-sm">
                     {peakFocusDay.minutes > 0
-                      ? `이번 주는 ${peakFocusDay.day}요일에 가장 오래 집중했어요`
+                      ? `선택한 주에는 ${peakFocusDay.day}요일에 가장 오래 집중했어요`
                       : '오늘의 집중 기록을 시작해 보세요'}
                   </p>
                   <p className="mt-1 text-sm text-text-sub sm:text-xs">
@@ -709,9 +742,26 @@ export default function StudyStatsPage() {
             </aside>
           </div>
         ) : (
-          <p className="mt-6 rounded-xl bg-bg p-8 text-center text-text-sub">
-            선택한 주의 예시 기록이 없습니다.
-          </p>
+          <div className="mt-6 rounded-xl bg-bg p-8 text-center text-text-sub">
+            {currentRequest?.error ? (
+              <>
+                <p role="alert">{currentRequest.error}</p>
+                <button
+                  type="button"
+                  className={cn(navigation, 'mt-3')}
+                  onClick={() => setAttempt((value) => value + 1)}
+                >
+                  다시 시도
+                </button>
+              </>
+            ) : (
+              <p role="status">
+                {currentRequest
+                  ? '선택한 주의 통계 기록이 없습니다.'
+                  : '스터디 통계를 불러오는 중이에요.'}
+              </p>
+            )}
+          </div>
         )}
       </article>
       <p className="mt-5 text-center text-xs text-text-sub">
