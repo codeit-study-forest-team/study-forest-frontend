@@ -1,14 +1,14 @@
-import { Link, useMatch } from "react-router-dom";
-import logo from "../../assets/images/study-forest-logo.svg";
-import studyCreateCta from "../../assets/images/study-create-cta.svg";
-import { ROUTES } from "../../constants/routes";
+import { Link, useMatch } from 'react-router-dom'
+import logo from '../../assets/images/study-forest-logo.svg'
+import studyCreateCta from '../../assets/images/study-create-cta.svg'
+import { ROUTES } from '../../constants/routes'
 
 // 모든 페이지 공통 헤더 (Layout에서 사용). 수정하면 모든 페이지에 적용되니 디스코드에 먼저 알린다.
 // - 피그마 PC 기준 헤더 내용 폭 1480px, 본문 폭 1200px
 export default function Header() {
-  const creatingStudy = useMatch(ROUTES.STUDY_NEW);
-  const editingStudy = useMatch(ROUTES.STUDY_EDIT);
-  const inStudyForm = Boolean(creatingStudy || editingStudy);
+  const creatingStudy = useMatch(ROUTES.STUDY_NEW)
+  const editingStudy = useMatch(ROUTES.STUDY_EDIT)
+  const inStudyForm = Boolean(creatingStudy || editingStudy)
 
   return (
     <header className="mx-auto flex max-w-study-header items-center justify-between px-4 py-4 md:px-6 lg:py-5">
@@ -24,9 +24,7 @@ export default function Header() {
           className="block h-auto w-27 sm:w-45.5"
         />
       </Link>
-      <nav
-        className={inStudyForm ? "hidden lg:flex" : "flex items-center gap-3"}
-       >
+      <nav className={inStudyForm ? 'hidden lg:flex' : 'flex items-center gap-3'}>
         <Link
           to={ROUTES.STUDY_NEW}
           className="block w-36 shrink-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-dark sm:w-48 lg:w-63"
@@ -41,5 +39,5 @@ export default function Header() {
         </Link>
       </nav>
     </header>
-  );
+  )
 }

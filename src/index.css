@@ -24,6 +24,10 @@
   --tracking-korean-ui: -0.02em;
   --color-text: #414141;
   --color-text-sub: #818181;
+  --color-forest: #344e41;
+  --color-forest-muted: #70816b;
+  --color-meadow: #edf2e8;
+  --color-sand: #f4eee2;
 }
 
 @layer base {
