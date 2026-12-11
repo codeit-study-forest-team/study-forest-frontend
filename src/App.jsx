@@ -8,6 +8,7 @@ import LandingPage from './pages/LandingPage'
 import StudyDetailPage from './pages/StudyDetailPage'
 import StudyFormPage from './pages/StudyFormPage'
 import StudyStatsPage from './pages/StudyStatsPage'
+import { ToastProvider } from './components/common/Toast'
 
 const router = createBrowserRouter([
   {
@@ -26,5 +27,9 @@ const router = createBrowserRouter([
 ])
 
 export default function App() {
-  return <RouterProvider router={router} />
+  return (
+    <ToastProvider>
+      <RouterProvider router={router} />
+    </ToastProvider>
+  )
 }
