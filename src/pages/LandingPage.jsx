@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom'
 import { ROUTES } from '../constants/routes'
 import { getHealth } from '../api/health'
 import Weather from '../components/common/Weather'
+import ErrorMessage from '../components/common/ErrorMessage'
+import StudyCard from '../components/study/StudyCard'
+import StudyCardSkeleton from '../components/study/StudyCardSkeleton'
+import useStudies from '../hooks/useStudies'
 import btnCtaLg from '../assets/images/btn_cta_lg.png'
 import btnCtaMd from '../assets/images/btn_cta_md.png'
 import features01 from '../assets/images/landing_features_01.png'
@@ -83,8 +87,12 @@ const sectionDesc = 'text-[15px] text-text-sub lg:text-[17px]'
 // 공통 그림자
 const boxShadow = 'shadow-[0_8px_20px_rgba(64,82,51,0.06)]'
 
+// '지금 함께 자라는 스터디'에 보여줄 최근 스터디 수
+const SHOWCASE_LIMIT = 3
+
 export default function LandingPage() {
   const [server, setServer] = useState('서버 확인 중...')
+  const { studies, loading, error } = useStudies({ sort: 'recent', limit: SHOWCASE_LIMIT })
 
   // 배포 연결 확인용 (Netlify → Render, CORS, VITE_API_URL). 랜딩 작업할 때 지워도 된다.
   useEffect(() => {
@@ -207,7 +215,27 @@ export default function LandingPage() {
               <span className="hidden md:inline">스터디 둘러보기 &gt;</span>
             </Link>
           </div>
-          <div className="flex gap-4 overflow-x-auto md:gap-6">{/* 추가 */}</div>
+          <ErrorMessage message={error} />
+          {!error && !loading && studies.length === 0 && (
+            <p className="py-10 text-center text-sm text-text-sub md:text-base">
+              아직 만들어진 스터디가 없어요
+            </p>
+          )}
+          {!error && (loading || studies.length > 0) && (
+            <ul className="flex gap-4 overflow-x-auto md:gap-6 lg:grid lg:grid-cols-3 [&::-webkit-scrollbar]:hidden scrollbar-none">
+              {loading
+                ? Array.from({ length: SHOWCASE_LIMIT }, (_, i) => (
+                    <li key={i} className="w-60 shrink-0 md:w-89.5 lg:w-auto">
+                      <StudyCardSkeleton />
+                    </li>
+                  ))
+                : studies.map((study) => (
+                    <li key={study.id} className="w-60 shrink-0 md:w-89.5 lg:w-auto">
+                      <StudyCard study={study} />
+                    </li>
+                  ))}
+            </ul>
+          )}
         </section>
 
         {/* faq */}
