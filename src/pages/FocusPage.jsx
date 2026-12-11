@@ -26,7 +26,7 @@ export default function FocusPage() {
 
     const fetchStudy = async () => {
       try {
-        const data = await getFocusStudy(studyId, controller.signal)
+        const data = await getStudy(studyId, controller.signal)
         setStudy(data)
       } catch (err) {
         if (axios.isCancel(err)) return
