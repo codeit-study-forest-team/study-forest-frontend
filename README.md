@@ -72,7 +72,7 @@ import { cn } from '../utils/cn'
 
 ## 협업 규칙
 
-- 브랜치: `main`(배포) ← `dev`(통합) ← `feat/페이지명`, `fix/버그명`
+- 브랜치: `main`(배포) ← `dev`(통합) ← `feat/페이지명`
 - `main`, `dev`에 직접 push 금지. `dev`로 PR을 올리고 1명 이상 승인 후 머지한다.
 - 1~2일마다 작은 단위로 PR한다. 작업 전에 `git pull origin dev`.
 - 코드 정렬: VS Code에 Prettier 확장을 설치하면 저장할 때 자동 정렬된다 (설정은 `.prettierrc`). 한 번에 정렬하려면 `npm run format`.
