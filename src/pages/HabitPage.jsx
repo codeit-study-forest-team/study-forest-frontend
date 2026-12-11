@@ -3,6 +3,7 @@ import { generatePath, Link, useParams } from 'react-router-dom'
 import HabitList from '../components/habit/HabitList'
 import HabitManager from '../components/habit/HabitManager'
 import useHabits from '../hooks/useHabits'
+import useStudy from '../hooks/useStudy'
 import { ROUTES } from '../constants/routes'
 
 const timeFormatter = new Intl.DateTimeFormat('ko-KR', {
@@ -16,6 +17,7 @@ export default function HabitPage() {
   const { studyId } = useParams()
   const [currentTime, setCurrentTime] = useState(() => new Date())
   const [modalStudyId, setModalStudyId] = useState(null)
+  const { study, loading: studyLoading, error: studyError } = useStudy(studyId)
   const {
     habits,
     date,
@@ -42,8 +44,13 @@ export default function HabitPage() {
     <main className="flex items-center justify-center">
       <section className="flex flex-col h-[783px] w-[1168px] shrink-0 bg-white rounded-xl p-10">
         <article className="flex items-center justify-between gap-4">
-          <p className="text-[32px] font-extrabold">스터디명</p>
-          <nav className="flex items-center gap-3">
+          <p
+            aria-busy={studyLoading}
+            className="min-w-0 flex-1 break-words text-[32px] font-extrabold"
+          >
+            {studyLoading ? '스터디명 불러오는 중…' : study?.name || '스터디명을 불러오지 못했어요'}
+          </p>
+          <nav className="flex shrink-0 items-center gap-3">
             <Link
               to={ready ? generatePath(ROUTES.FOCUS, { studyId }) : ROUTES.HOME}
               className="nav-button rounded-xl border border-line px-6 py-3 text-text-sub"
@@ -58,6 +65,14 @@ export default function HabitPage() {
             </Link>
           </nav>
         </article>
+        {studyError && (
+          <div
+            role="alert"
+            className="mt-3 flex flex-wrap items-center gap-3 text-sm text-pink-dark"
+          >
+            <p>{studyError}</p>
+          </div>
+        )}
         <div className="mt-4 text-text-sub text-[14px]">현재 시간 · 한국 기준</div>
         <time
           dateTime={date || undefined}

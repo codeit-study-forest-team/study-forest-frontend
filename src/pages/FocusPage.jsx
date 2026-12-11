@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import axios from 'axios'
 import { generatePath, Link, useParams } from 'react-router-dom'
 import { ROUTES } from '../constants/routes'
 import { getStudy } from '../api/studyApi'
@@ -21,16 +22,20 @@ export default function FocusPage() {
   const [toast, setToast] = useState(null) // { type, message }
 
   useEffect(() => {
+    const controller = new AbortController()
+
     const fetchStudy = async () => {
       try {
-        const data = await getStudy(studyId)
+        const data = await getFocusStudy(studyId, controller.signal)
         setStudy(data)
       } catch (err) {
+        if (axios.isCancel(err)) return
         setError(err)
       }
     }
 
     fetchStudy()
+    return () => controller.abort()
   }, [studyId])
 
   useEffect(() => {
@@ -62,7 +67,8 @@ export default function FocusPage() {
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <h1 className="text-2xl font-extrabold md:text-[32px]">
-              {study.nickname}의 {study.name}
+              {/* 상세 API가 생기기 전까지는 닉네임이 없어서 스터디 이름만 보여준다 */}
+              {study.nickname ? `${study.nickname}의 ${study.name}` : study.name}
             </h1>
             <nav className="flex gap-2 md:gap-4">
               <Link to={generatePath(ROUTES.HABIT, { studyId })} className={styleButton}>
