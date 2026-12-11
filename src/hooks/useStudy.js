@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
-import { getStudyStats } from '../api/stats'
+import { getStudy } from '../api/studyApi'
 
 export default function useStudy(studyId) {
   const ready = studyId != null && String(studyId).trim() !== ''
@@ -14,7 +14,7 @@ export default function useStudy(studyId) {
 
     async function loadStudy() {
       try {
-        const { study } = await getStudyStats(studyId, undefined, controller.signal)
+        const study = await getStudy(studyId, controller.signal)
         if (typeof study?.name !== 'string' || !study.name.trim()) {
           throw new Error('스터디 응답의 name 값을 확인해 주세요.')
         }
