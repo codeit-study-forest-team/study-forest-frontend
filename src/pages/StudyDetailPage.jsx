@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import useStudyDetail from '../hooks/useStudyDetail.js'
 import { addEmoji, deleteStudy } from '../api/studyDetailApi.js'
 import { clearStudyPassword, getStudyPassword, saveStudyPassword } from '../utils/studyPassword.js'
@@ -21,7 +21,7 @@ export default function StudyDetailPage() {
   const navigate = useNavigate()
   const toast = useToast()
   const { study, loading, error, refresh } = useStudyDetail(studyId)
-  const [modal, setModal] = useState(null) // "edit" | "delete" | "habit" | "focus" | null
+  const [modal, setModal] = useState(null)
 
   if (loading) return <Loading />
   if (error || !study)
@@ -32,6 +32,7 @@ export default function StudyDetailPage() {
     )
 
   const destination = {
+    stats: fill(ROUTES.STATS, studyId),
     edit: fill(ROUTES.STUDY_EDIT, studyId),
     habit: fill(ROUTES.HABIT, studyId),
     focus: fill(ROUTES.FOCUS, studyId),
@@ -47,7 +48,7 @@ export default function StudyDetailPage() {
     }
   }
 
-  // 습관·집중: 이미 확인한 비밀번호가 있으면 바로 이동. 수정·삭제: 항상 다시 확인
+  // 습관·집중만 이전 확인을 재사용한다. 상세에서 통계를 열 때는 다시 확인한다.
   const openProtected = (mode) => {
     if ((mode === 'habit' || mode === 'focus') && getStudyPassword(studyId))
       return navigate(destination[mode])
@@ -119,12 +120,13 @@ export default function StudyDetailPage() {
       <p className="mb-1 text-xs text-muted">현재까지 획득한 포인트</p>
       <div className="mb-6 flex items-center gap-3">
         <PointBadge points={study.points} />
-        <Link
-          to={fill(ROUTES.STATS, studyId)}
-          className="text-[13px] text-forest-text hover:underline"
+        <button
+          type="button"
+          onClick={() => openProtected('stats')}
+          className="cursor-pointer text-[13px] text-forest-text hover:underline"
         >
           통계 보기
-        </Link>
+        </button>
       </div>
 
       {/* 보기 전용: 체크는 "오늘의 습관" 페이지에서만 한다. onToggleToday 를 넘기지 않는다. */}

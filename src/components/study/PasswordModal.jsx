@@ -9,9 +9,10 @@ const LABELS = {
   delete: "삭제하러 가기",
   habit: "오늘의 습관으로 가기",
   focus: "오늘의 집중으로 가기",
+  stats: "스터디 통계로 가기",
 };
 
-// mode: "edit" | "delete" | "habit" | "focus". 비밀번호가 맞으면 onVerified(password) 호출
+// 비밀번호가 맞으면 onVerified(password) 호출
 export default function PasswordModal({
   open,
   onClose,

@@ -1,5 +1,7 @@
 import { useEffect, useId, useState } from 'react'
-import { generatePath, Link, useParams } from 'react-router-dom'
+import { generatePath, Link, useNavigate, useParams } from 'react-router-dom'
+import PasswordModal from '../components/study/PasswordModal'
+import { clearStudyPassword, getStudyPassword, saveStudyPassword } from '../utils/studyPassword'
 import { getStudyStats } from '../api/stats'
 import { ROUTES } from '../constants/routes'
 import { cn } from '../utils/cn'
@@ -424,6 +426,33 @@ function PointsChart({ weekStart, points, weekStartPoints, totalPoints }) {
 
 export default function StudyStatsPage() {
   const { studyId } = useParams()
+  return <StatsAccess key={studyId} studyId={studyId} />
+}
+
+function StatsAccess({ studyId }) {
+  const navigate = useNavigate()
+  const [verified, setVerified] = useState(() => Boolean(getStudyPassword(studyId)))
+
+  if (!verified) {
+    return (
+      <PasswordModal
+        open
+        title="스터디 통계"
+        mode="stats"
+        studyId={studyId}
+        onClose={() => navigate(generatePath(ROUTES.STUDY_DETAIL, { studyId }), { replace: true })}
+        onVerified={(password) => {
+          saveStudyPassword(studyId, password)
+          setVerified(true)
+        }}
+      />
+    )
+  }
+
+  return <StudyStatsContent studyId={studyId} onUnauthorized={setVerified} />
+}
+
+function StudyStatsContent({ studyId, onUnauthorized }) {
   const [today] = useState(() => seoulDateFormat.format(new Date()))
   const [selectedDate, setSelectedDate] = useState(today)
   const [calendarOpen, setCalendarOpen] = useState(false)
@@ -448,10 +477,16 @@ export default function StudyStatsPage() {
         if (!controller.signal.aborted) setRequest({ key: requestKey, data })
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setRequest({ key: requestKey, error: error.message })
+        if (controller.signal.aborted) return
+        if (error.response?.status === 401) {
+          clearStudyPassword(studyId)
+          onUnauthorized(false)
+          return
+        }
+        setRequest({ key: requestKey, error: error.message })
       })
     return () => controller.abort()
-  }, [studyId, selectedDate, requestKey])
+  }, [studyId, selectedDate, requestKey, onUnauthorized])
 
   const currentRequest = request?.key === requestKey ? request : null
   const stats = currentRequest?.data
