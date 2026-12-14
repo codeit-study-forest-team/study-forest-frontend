@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import useStudyDetail from '../hooks/useStudyDetail.js'
 import { addEmoji, deleteStudy } from '../api/studyDetailApi.js'
+import { addRecentStudy, removeRecentStudy } from '../utils/recentStudies.js'
 import { clearStudyPassword, getStudyPassword, saveStudyPassword } from '../utils/studyPassword.js'
 import ReactionBar from '../components/study/ReactionBar.jsx'
 import StudyNav from '../components/study/StudyNav.jsx'
@@ -22,6 +23,11 @@ export default function StudyDetailPage() {
   const toast = useToast()
   const { study, loading, error, refresh } = useStudyDetail(studyId)
   const [modal, setModal] = useState(null)
+
+  // 조회에 성공한 스터디만 홈의 '최근 조회한 스터디'에 저장한다
+  useEffect(() => {
+    if (study) addRecentStudy(studyId)
+  }, [study, studyId])
 
   if (loading) return <Loading />
   if (error || !study)
@@ -61,6 +67,7 @@ export default function StudyDetailPage() {
       try {
         await deleteStudy(studyId, password)
         clearStudyPassword(studyId)
+        removeRecentStudy(studyId)
         toast('스터디가 삭제되었습니다.', 'success')
         navigate(ROUTES.HOME)
       } catch (e) {
